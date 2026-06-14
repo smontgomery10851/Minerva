@@ -1,0 +1,9 @@
+<UserControl x:Class="Minerva.App.Controls.PulsingDot"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <Ellipse x:Name="Dot"
+             Width="{Binding Size, ElementName=Root}"
+             Height="{Binding Size, ElementName=Root}"
+             Fill="{Binding DotColor, ElementName=Root}"/>
+</UserControl>

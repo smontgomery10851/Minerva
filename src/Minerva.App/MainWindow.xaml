@@ -1,0 +1,307 @@
+<mah:MetroWindow
+    x:Class="Minerva.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:vm="clr-namespace:Minerva.App.ViewModels"
+    xmlns:views="clr-namespace:Minerva.App.Views"
+    xmlns:ctrl="clr-namespace:Minerva.App.Controls"
+    Title="Minerva" Height="820" Width="1280"
+    MinHeight="600" MinWidth="900"
+    Background="{StaticResource BackgroundBrush}"
+    GlowBrush="{StaticResource AccentBrush}"
+    NonActiveGlowBrush="{StaticResource BorderBrush}"
+    BorderThickness="1"
+    TitleCharacterCasing="Normal"
+    WindowStartupLocation="CenterScreen"
+    ShowIconOnTitleBar="False">
+
+    <!-- DataContext set in code-behind via DI -->
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding AegisCancelCommand}"/>
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <!-- Sidebar -->
+            <ColumnDefinition x:Name="SidebarColumn" Width="220"/>
+            <!-- Content -->
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ══════════════════════════════════════════
+             SIDEBAR
+             ══════════════════════════════════════════ -->
+        <Border Grid.Column="0"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel>
+
+                <!-- Logo / Brand -->
+                <Border DockPanel.Dock="Top"
+                        Padding="20,24,20,16"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="0,0,0,1">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Minerva owl — amber silhouette, glowing eyes -->
+                        <Border Width="36" Height="36"
+                                Background="#F59E0B"
+                                CornerRadius="7"
+                                Margin="0,0,10,0">
+                            <Viewbox Width="28" Height="28">
+                                <Canvas Width="80" Height="84">
+                                    <!-- Left ear tuft -->
+                                    <Path Fill="#92400E" Data="M 24,22 L 17,4 L 33,18 Z"/>
+                                    <!-- Right ear tuft -->
+                                    <Path Fill="#92400E" Data="M 56,22 L 63,4 L 47,18 Z"/>
+                                    <!-- Head + body -->
+                                    <Path Fill="#92400E" Data="M 40,18 Q 18,20 16,38 Q 14,56 20,64 Q 12,78 26,84 Q 33,88 40,88 Q 47,88 54,84 Q 68,78 60,64 Q 66,56 64,38 Q 62,20 40,18 Z"/>
+                                    <!-- Left eye socket -->
+                                    <Ellipse Canvas.Left="19" Canvas.Top="26" Width="20" Height="20" Fill="#1A0E00"/>
+                                    <!-- Left eye iris -->
+                                    <Ellipse Canvas.Left="22" Canvas.Top="29" Width="14" Height="14" Fill="#FEF3C7"/>
+                                    <!-- Left pupil -->
+                                    <Ellipse Canvas.Left="25.5" Canvas.Top="32.5" Width="7" Height="7" Fill="#0A0C10"/>
+                                    <!-- Right eye socket -->
+                                    <Ellipse Canvas.Left="41" Canvas.Top="26" Width="20" Height="20" Fill="#1A0E00"/>
+                                    <!-- Right eye iris -->
+                                    <Ellipse Canvas.Left="44" Canvas.Top="29" Width="14" Height="14" Fill="#FEF3C7"/>
+                                    <!-- Right pupil -->
+                                    <Ellipse Canvas.Left="47.5" Canvas.Top="32.5" Width="7" Height="7" Fill="#0A0C10"/>
+                                    <!-- Beak -->
+                                    <Path Fill="#78350F" Data="M 37,48 L 40,55 L 43,48 Z"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="MINERVA"
+                                       Style="{StaticResource AccentLabelStyle}"
+                                       FontSize="13"/>
+                            <TextBlock Text="Goddess of a Thousand Works"
+                                       Style="{StaticResource CaptionStyle}"
+                                       Opacity="0.6" Margin="0,1,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Nav Items -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,8,0,0">
+                    <Button x:Name="NavDashboard"
+                            Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.Dashboard}"
+                            Tag="Dashboard">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="ViewDashboard" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Dashboard"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.GitButler}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="SourceBranch" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Git Butler"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.PullRequests}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="SourcePull" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Pull Requests"/>
+                            <!-- Badge shows when PRs need attention -->
+                            <Border Background="{StaticResource AccentBrush}"
+                                    CornerRadius="8" Padding="5,1" Margin="8,0,0,0"
+                                    Visibility="{Binding PrAttentionCount, Converter={StaticResource PositiveToVisibilityConverter}}">
+                                <TextBlock Text="{Binding PrAttentionCount}" FontSize="11"
+                                           FontWeight="SemiBold" Foreground="#0A0C10"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.WorkCenter}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="CheckboxMultipleMarked" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Work Center"/>
+                            <Border Background="{StaticResource CyanBrush}"
+                                    CornerRadius="8" Padding="5,1" Margin="8,0,0,0"
+                                    Visibility="{Binding TaskAttentionCount, Converter={StaticResource PositiveToVisibilityConverter}}">
+                                <TextBlock Text="{Binding TaskAttentionCount}" FontSize="11"
+                                           FontWeight="SemiBold" Foreground="#0A0C10"/>
+                            </Border>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.Conflicts}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="Alert" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Conflicts"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.Deployments}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="Rocket" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Deployments"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Sulis — dev health monitor (lore name) -->
+                    <Button Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.Sulis}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="HeartPulse" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Sulis"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Settings pinned to bottom -->
+                <Border DockPanel.Dock="Bottom"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="0,1,0,0">
+                    <Button Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="{x:Static vm:NavItem.Settings}">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="Cog" Width="16" Height="16" Margin="0,0,10,0"/>
+                            <TextBlock Text="Settings"/>
+                        </StackPanel>
+                    </Button>
+                </Border>
+
+            </DockPanel>
+        </Border>
+
+        <!-- ══════════════════════════════════════════
+             CONTENT AREA
+             ══════════════════════════════════════════ -->
+        <Grid Grid.Column="1">
+            <ContentControl Content="{Binding CurrentPage}">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                        <views:DashboardView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:GitButlerViewModel}">
+                        <views:GitButlerView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:PullRequestsViewModel}">
+                        <views:PullRequestsView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:WorkCenterViewModel}">
+                        <views:WorkCenterView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:ConflictsViewModel}">
+                        <views:ConflictsView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SulisViewModel}">
+                        <views:SulisView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:DeploymentViewModel}">
+                        <views:DeploymentView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                        <views:SettingsView/>
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+        </Grid>
+
+
+        <!-- ══════════════════════════════════════════
+             AEGIS DIALOG OVERLAY
+             ══════════════════════════════════════════ -->
+        <Grid x:Name="AegisOverlay" Grid.ColumnSpan="2"
+              Visibility="{Binding AegisIsOpen, Converter={StaticResource BoolToVisibilityConverter}}">
+
+            <!-- Backdrop -->
+            <Border x:Name="AegisBackdrop" Background="#88000000" Opacity="0"/>
+
+            <!-- Slide-up panel -->
+            <Border x:Name="AegisPanel"
+                    VerticalAlignment="Bottom"
+                    Background="#0D1117"
+                    BorderBrush="#F59E0B"
+                    BorderThickness="0,2,0,0"
+                    Padding="40,28,40,32">
+                <Border.RenderTransform>
+                    <TranslateTransform Y="320"/>
+                </Border.RenderTransform>
+                <StackPanel MaxWidth="600" HorizontalAlignment="Left">
+
+                    <!-- Header -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <TextBlock Text="⚔" Foreground="#F59E0B" FontSize="16"
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock Text="AEGIS" Foreground="#F59E0B"
+                                   FontFamily="{StaticResource MonoFont}"
+                                   FontSize="11" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="{Binding AegisTitle}"
+                                   Foreground="#E6EDF3" FontSize="15" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Review the planned operations and confirm to proceed."
+                               Foreground="#4B5563" FontSize="12" Margin="0,0,0,18"/>
+
+                    <!-- Warning (if any) -->
+                    <Border Background="#1A1200" BorderBrush="#F59E0B" BorderThickness="0,0,0,0"
+                            CornerRadius="4" Padding="12,8" Margin="0,0,0,16"
+                            Visibility="{Binding AegisWarning, Converter={StaticResource StringToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚠ " Foreground="#F59E0B" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding AegisWarning}"
+                                       Foreground="#F59E0B" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Steps list -->
+                    <ItemsControl ItemsSource="{Binding AegisSteps}" Margin="0,0,0,24">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,4">
+                                    <TextBlock Text="→" Foreground="#F59E0B"
+                                               FontFamily="{StaticResource MonoFont}"
+                                               FontSize="12" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding}"
+                                               Foreground="#C9D1D9" FontSize="12"
+                                               FontFamily="{StaticResource MonoFont}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Actions -->
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="⚔  Approve &amp; Execute"
+                                Command="{Binding AegisConfirmCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="22,10" FontSize="13"/>
+                        <Button Content="Cancel"
+                                Command="{Binding AegisCancelCommand}"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Padding="18,10" FontSize="13" Margin="12,0,0,0"/>
+                        <TextBlock Text="Press Esc to cancel"
+                                   Foreground="#4B5563" FontSize="11"
+                                   VerticalAlignment="Center" Margin="20,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+    </Grid>
+</mah:MetroWindow>

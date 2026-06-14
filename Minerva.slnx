@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Minerva.App/Minerva.App.csproj" />
+    <Project Path="src/Minerva.Cli/Minerva.Cli.csproj" />
+    <Project Path="src/Minerva.ClickUp/Minerva.ClickUp.csproj" />
+    <Project Path="src/Minerva.Core/Minerva.Core.csproj" />
+    <Project Path="src/Minerva.Data/Minerva.Data.csproj" />
+    <Project Path="src/Minerva.Git/Minerva.Git.csproj" />
+    <Project Path="src/Minerva.Mens/Minerva.Mens.csproj" />
+    <Project Path="src/Minerva.Slack/Minerva.Slack.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Minerva.Tests/Minerva.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,660 @@
+<UserControl x:Class="Minerva.App.Views.WorkCenterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             Style="{StaticResource PageTransitionStyle}">
+
+    <UserControl.Resources>
+        <!-- Task list item -->
+        <Style x:Key="TaskCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#111827"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TaskCardSelectedStyle" TargetType="Border" BasedOn="{StaticResource TaskCardStyle}">
+            <Setter Property="Background" Value="#1A0F00"/>
+            <Setter Property="BorderBrush" Value="#F59E0B"/>
+            <Setter Property="BorderThickness" Value="2,0,0,0"/>
+            <Setter Property="Padding" Value="14,12"/>
+        </Style>
+
+        <!-- AC item -->
+        <Style x:Key="AcItemStyle" TargetType="Border">
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <!-- Comment item -->
+        <Style x:Key="CommentStyle" TargetType="Border">
+            <Setter Property="Background" Value="#111827"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <!-- Tab button -->
+        <Style x:Key="TabButtonStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="FontSize" Value="{StaticResource FontSizeSM}"/>
+            <Setter Property="Padding" Value="0,8"/>
+            <Setter Property="Margin" Value="0,0,20,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="BorderBrush" Value="#F59E0B"/>
+                                <Setter Property="Foreground" Value="#E5E7EB"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#D1D5DB"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Not configured state -->
+        <Border Visibility="{Binding IsClickUpConfigured, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                Padding="32,48" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel HorizontalAlignment="Center">
+                <iconPacks:PackIconMaterial Kind="CheckboxMarkedCircleOutline"
+                                           Width="48" Height="48"
+                                           Foreground="#1F2937"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,0,0,20"/>
+                <TextBlock Text="Work Center — ClickUp" Style="{StaticResource SubheaderStyle}"
+                           HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                <TextBlock Text="Add your ClickUp Personal API Token and Team ID in Settings to see your assigned tasks."
+                           Style="{StaticResource BodyMutedStyle}"
+                           HorizontalAlignment="Center" TextWrapping="Wrap"
+                           TextAlignment="Center" MaxWidth="360"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Main two-pane layout -->
+        <Grid Visibility="{Binding IsClickUpConfigured, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" MinWidth="240" MaxWidth="400"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT — Task list -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- List header -->
+                <Border Grid.Row="0" Padding="16,16,16,12"
+                        BorderBrush="#1F2937" BorderThickness="0,0,1,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Work Center" Style="{StaticResource SubheaderStyle}"
+                                       FontSize="{StaticResource FontSizeLG}"/>
+                            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionStyle}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding RefreshCommand}"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Padding="8" VerticalAlignment="Top">
+                            <iconPacks:PackIconMaterial Kind="Refresh" Width="14" Height="14"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Loading -->
+                <Border Grid.Row="1" Padding="16,24"
+                        Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock Text="Loading tasks…" Style="{StaticResource BodyMutedStyle}"
+                               HorizontalAlignment="Center"/>
+                </Border>
+
+                <!-- Task list -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                    <Border BorderBrush="#1F2937" BorderThickness="0,0,1,0">
+                        <ItemsControl ItemsSource="{Binding Tasks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border>
+                                        <Border.Style>
+                                            <Style TargetType="Border" BasedOn="{StaticResource TaskCardStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DataContext.SelectedTask.ExternalId,
+                                                        RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        Value="{Binding ExternalId}">
+                                                        <Setter Property="Background" Value="#1A0F00"/>
+                                                        <Setter Property="BorderBrush" Value="#F59E0B"/>
+                                                        <Setter Property="BorderThickness" Value="2,0,0,1"/>
+                                                        <Setter Property="Padding" Value="14,12,16,12"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+
+                                        <Border.InputBindings>
+                                            <MouseBinding MouseAction="LeftClick"
+                                                Command="{Binding DataContext.SelectTaskCommand,
+                                                    RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        </Border.InputBindings>
+
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- Name + unread dot -->
+                                            <Grid Grid.Row="0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding Name}"
+                                                           Foreground="#E5E7EB"
+                                                           FontSize="{StaticResource FontSizeSM}"
+                                                           FontWeight="Medium"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,0,0,4"/>
+                                                <Ellipse Grid.Column="1" Width="7" Height="7"
+                                                         Fill="#F59E0B" VerticalAlignment="Top"
+                                                         Margin="6,3,0,0">
+                                                    <Ellipse.Visibility>
+                                                        <Binding Path="HasUnreadActivity"
+                                                                 Converter="{StaticResource BoolToVisibilityConverter}"/>
+                                                    </Ellipse.Visibility>
+                                                </Ellipse>
+                                            </Grid>
+
+                                            <!-- Status + priority + list -->
+                                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,0,4">
+                                                <Border CornerRadius="3" Padding="5,1" Margin="0,0,6,0"
+                                                        Background="{Binding StatusColor,
+                                                            Converter={StaticResource HexColorToBrushConverter}}">
+                                                    <TextBlock Text="{Binding Status}"
+                                                               FontSize="{StaticResource FontSizeXS}"
+                                                               Foreground="#0A0C10"
+                                                               FontWeight="SemiBold"/>
+                                                </Border>
+                                                <TextBlock Text="{Binding PriorityEmoji}"
+                                                           FontSize="{StaticResource FontSizeXS}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,5,0"/>
+                                                <TextBlock Text="{Binding ListName}"
+                                                           FontSize="{StaticResource FontSizeXS}"
+                                                           Foreground="#4B5563"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <!-- AC progress + due date -->
+                                            <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                                <TextBlock Text="{Binding AcProgress}"
+                                                           FontSize="{StaticResource FontSizeXS}"
+                                                           Foreground="#6B7280"
+                                                           FontFamily="{StaticResource MonoFont}"
+                                                           Margin="0,0,10,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding AcProgress}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding DueDateLabel}"
+                                                           FontSize="{StaticResource FontSizeXS}"
+                                                           Margin="0,0,0,0">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#6B7280"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsOverdue}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#E74C3C"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding DueDateLabel}" Value="">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- RIGHT — Task detail -->
+            <Grid Grid.Column="1">
+                <!-- No selection placeholder -->
+                <Border Visibility="{Binding SelectedTask, Converter={StaticResource NullToVisibilityConverter}}"
+                        Padding="32">
+                    <TextBlock Text="Select a task" Style="{StaticResource BodyMutedStyle}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <!-- Detail panel -->
+                <Grid Visibility="{Binding SelectedTask, Converter={StaticResource NotNullToVisibilityConverter}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Task header -->
+                    <Border Grid.Row="0" Padding="24,20,24,16"
+                            BorderBrush="#1F2937" BorderThickness="0,0,0,1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding SelectedTask.Name}"
+                                           Style="{StaticResource SubheaderStyle}"
+                                           TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border CornerRadius="3" Padding="6,2" Margin="0,0,8,0"
+                                            Background="{Binding SelectedTask.StatusColor,
+                                                Converter={StaticResource HexColorToBrushConverter}}">
+                                        <TextBlock Text="{Binding SelectedTask.Status}"
+                                                   FontSize="{StaticResource FontSizeXS}"
+                                                   Foreground="#0A0C10" FontWeight="SemiBold"/>
+                                    </Border>
+                                    <TextBlock Text="{Binding SelectedTask.ListName}"
+                                               Style="{StaticResource CaptionStyle}"
+                                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding SelectedTask.DueDateLabel}"
+                                               FontSize="{StaticResource FontSizeXS}"
+                                               Foreground="#E74C3C" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SelectedTask.IsOverdue}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Command="{Binding OpenInBrowserCommand}"
+                                    CommandParameter="{Binding SelectedTask}"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    VerticalAlignment="Top" Padding="10,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="OpenInNew"
+                                                                Width="12" Height="12"
+                                                                VerticalAlignment="Center"
+                                                                Margin="0,0,5,0"/>
+                                    <TextBlock Text="ClickUp" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Tabs -->
+                    <Border Grid.Row="1" Padding="24,0"
+                            BorderBrush="#1F2937" BorderThickness="0,0,0,1">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Acceptance Criteria" GroupName="DetailTab"
+                                         Style="{StaticResource TabButtonStyle}"
+                                         IsChecked="{Binding SelectedTab, Converter={StaticResource EqualityConverter}, ConverterParameter=0, Mode=TwoWay}"/>
+                            <RadioButton Content="Comments" GroupName="DetailTab"
+                                         Style="{StaticResource TabButtonStyle}"
+                                         IsChecked="{Binding SelectedTab, Converter={StaticResource EqualityConverter}, ConverterParameter=1, Mode=TwoWay}"/>
+                            <RadioButton Content="Activity" GroupName="DetailTab"
+                                         Style="{StaticResource TabButtonStyle}"
+                                         IsChecked="{Binding SelectedTab, Converter={StaticResource EqualityConverter}, ConverterParameter=2, Mode=TwoWay}"/>
+                            <RadioButton Content="{Binding LinkedPrs.Count, StringFormat='Linked PRs ({0})'}"
+                                         GroupName="DetailTab"
+                                         Style="{StaticResource TabButtonStyle}"
+                                         IsChecked="{Binding SelectedTab, Converter={StaticResource EqualityConverter}, ConverterParameter=3, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Tab content — all four panels overlap; visibility driven by SelectedTab -->
+                    <Grid Grid.Row="2">
+                        <!-- AC Tab -->
+                        <ScrollViewer Padding="24,16" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding SelectedTab, Converter={StaticResource TabVisibilityConverter}, ConverterParameter=0}">
+                            <StackPanel>
+                                <TextBlock Text="Loading…" Style="{StaticResource BodyMutedStyle}"
+                                           Visibility="{Binding IsLoadingDetail,
+                                               Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                                <Border Margin="0,0,0,16"
+                                        Visibility="{Binding SelectedTaskDescription,
+                                            Converter={StaticResource StringToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding SelectedTaskDescription}"
+                                               Style="{StaticResource BodyMutedStyle}"
+                                               TextWrapping="Wrap"/>
+                                </Border>
+
+                                <TextBlock Text="Click any AC item to cycle its status (NotStarted → InProgress → Implemented → Blocked)."
+                                           Style="{StaticResource CaptionStyle}"
+                                           Margin="0,0,0,12"
+                                           Visibility="{Binding AcceptanceCriteria.Count,
+                                               Converter={StaticResource PositiveToVisibilityConverter}}"/>
+
+                                <ItemsControl ItemsSource="{Binding AcceptanceCriteria}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource AcItemStyle}">
+                                                <Border.InputBindings>
+                                                    <MouseBinding MouseAction="LeftClick"
+                                                        Command="{Binding DataContext.CycleAcStatusCommand,
+                                                            RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                                </Border.InputBindings>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" Width="18" Height="18"
+                                                            CornerRadius="9" Margin="0,0,10,0"
+                                                            VerticalAlignment="Top"
+                                                            Background="{Binding StatusColor,
+                                                                Converter={StaticResource HexColorToBrushConverter}}">
+                                                        <TextBlock Text="✓" FontSize="9"
+                                                                   Foreground="#0A0C10"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Status}"
+                                                                            Value="Implemented">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Text}"
+                                                               Foreground="#E5E7EB"
+                                                               FontSize="{StaticResource FontSizeSM}"
+                                                               TextWrapping="Wrap"
+                                                               VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding StatusLabel}"
+                                                               FontSize="{StaticResource FontSizeXS}"
+                                                               Foreground="{Binding StatusColor,
+                                                                   Converter={StaticResource HexColorToBrushConverter}}"
+                                                               FontFamily="{StaticResource MonoFont}"
+                                                               VerticalAlignment="Center"
+                                                               Margin="10,0,0,0"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Margin="0,8,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodyMutedStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AcceptanceCriteria.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                    No acceptance criteria defined for this task.
+                                </TextBlock>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Comments Tab -->
+                        <Grid Visibility="{Binding SelectedTab, Converter={StaticResource TabVisibilityConverter}, ConverterParameter=1}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <ScrollViewer Padding="24,16" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <TextBlock Text="No comments yet.">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource BodyMutedStyle}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Comments.Count}" Value="0">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <ItemsControl ItemsSource="{Binding Comments}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource CommentStyle}">
+                                                    <StackPanel>
+                                                        <Grid Margin="0,0,0,6">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                                                <Ellipse Width="6" Height="6" Fill="#F59E0B"
+                                                                         VerticalAlignment="Center" Margin="0,0,6,0"
+                                                                         Visibility="{Binding IsUnread,
+                                                                             Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                                                <TextBlock Text="{Binding AuthorName}"
+                                                                           FontSize="{StaticResource FontSizeSM}"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="#E5E7EB"/>
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" Text="{Binding AgeLabel}"
+                                                                       Style="{StaticResource CaptionStyle}"/>
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding Text}"
+                                                                   Style="{StaticResource BodyMutedStyle}"
+                                                                   TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- Activity Tab -->
+                        <ScrollViewer Padding="24,16" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding SelectedTab, Converter={StaticResource TabVisibilityConverter}, ConverterParameter=2}">
+                            <StackPanel>
+                                <TextBlock Text="No activity recorded.">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodyMutedStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Activity.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding Activity}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                                <Ellipse Width="5" Height="5" Fill="#374151"
+                                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBlock Text="{Binding Summary}"
+                                                           Style="{StaticResource BodyMutedStyle}"
+                                                           TextWrapping="Wrap" MaxWidth="500"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Linked PRs Tab -->
+                        <ScrollViewer Padding="24,16" VerticalScrollBarVisibility="Auto"
+                                      Visibility="{Binding SelectedTab, Converter={StaticResource TabVisibilityConverter}, ConverterParameter=3}">
+                            <StackPanel>
+                                <TextBlock Text="No linked pull requests found.">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BodyMutedStyle}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LinkedPrs.Count}" Value="0">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding LinkedPrs}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#111827" BorderBrush="#1F2937"
+                                                    BorderThickness="1" CornerRadius="4"
+                                                    Padding="12,10" Margin="0,0,0,6">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                        <Border CornerRadius="3" Padding="5,1" Margin="0,0,6,0"
+                                                                Background="{Binding StatusColor,
+                                                                    Converter={StaticResource HexColorToBrushConverter}}">
+                                                            <TextBlock Text="{Binding StatusLabel}"
+                                                                       FontSize="{StaticResource FontSizeXS}"
+                                                                       Foreground="#0A0C10"
+                                                                       FontWeight="SemiBold"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Provider}"
+                                                                   Style="{StaticResource CaptionStyle}"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Title}"
+                                                               Foreground="#E5E7EB"
+                                                               FontSize="{StaticResource FontSizeSM}"
+                                                               FontWeight="Medium"
+                                                               TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding SourceBranch}"
+                                                               Style="{StaticResource CaptionStyle}"
+                                                               FontFamily="{StaticResource MonoFont}"
+                                                               Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- Comment composer -->
+                    <Border Grid.Row="3" Padding="24,12"
+                            BorderBrush="#1F2937" BorderThickness="0,1,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#111827" BorderBrush="#1F2937"
+                                    BorderThickness="1" CornerRadius="4" Padding="10,6"
+                                    Margin="0,0,8,0">
+                                <TextBox Text="{Binding NewCommentText, UpdateSourceTrigger=PropertyChanged}"
+                                         Background="Transparent" BorderThickness="0"
+                                         Foreground="#E5E7EB" CaretBrush="#F59E0B"
+                                         FontSize="{StaticResource FontSizeSM}"
+                                         AcceptsReturn="False"
+                                         VerticalAlignment="Center">
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="TextBox">
+                                                        <Grid>
+                                                            <TextBlock Text="Add a comment…"
+                                                                       Foreground="#4B5563"
+                                                                       FontSize="{StaticResource FontSizeSM}"
+                                                                       Padding="2,0"
+                                                                       VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Text,
+                                                                                RelativeSource={RelativeSource TemplatedParent}}"
+                                                                                Value="">
+                                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                                          VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
+                            </Border>
+                            <Button Grid.Column="1" Content="Post"
+                                    Command="{Binding PostCommentCommand}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Padding="16,8"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

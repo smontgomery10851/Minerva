@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+out/
+
+# VS / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Logs & local data
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+# Publish
+publish/
+*.nupkg
+
+# OS
+Thumbs.db
+.DS_Store

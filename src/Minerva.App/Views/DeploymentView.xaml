@@ -1,0 +1,260 @@
+<UserControl x:Class="Minerva.App.Views.DeploymentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:Minerva.App.Controls"
+             xmlns:vm="clr-namespace:Minerva.App.ViewModels"
+             Style="{StaticResource PageTransitionStyle}">
+
+    <UserControl.Resources>
+        <Style x:Key="FilterPillStyle" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="#1F2937"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#8B9CB6"/>
+            <Setter Property="FontSize" Value="{StaticResource FontSizeXS}"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Background" Value="#1A0F00"/>
+                                <Setter Property="BorderBrush" Value="#F59E0B"/>
+                                <Setter Property="Foreground" Value="#F59E0B"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="#374151"/>
+                                <Setter Property="Foreground" Value="#E5E7EB"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Header ────────────────────────────────────────────── -->
+        <Border Grid.Row="0" Padding="28,22,28,16"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Deployments" Style="{StaticResource HeaderStyle}" Margin="0,0,12,0"/>
+                        <!-- Failed count badge -->
+                        <Border Background="#3B1219" BorderBrush="#E74C3C" BorderThickness="1"
+                                CornerRadius="4" Padding="8,2" VerticalAlignment="Center"
+                                Visibility="{Binding FailedCount, Converter={StaticResource PositiveToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✗ " Foreground="#E74C3C" FontSize="11"/>
+                                <TextBlock Text="{Binding FailedCount}" Foreground="#E74C3C" FontSize="11" FontWeight="SemiBold"/>
+                                <TextBlock Text=" failed" Foreground="#E74C3C" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="CI/CD pipeline runs across GitHub Actions and Azure Pipelines."
+                               Style="{StaticResource BodyMutedStyle}" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <TextBlock Text="{Binding LastRefreshed}"
+                               Style="{StaticResource CaptionStyle}" VerticalAlignment="Center"
+                               Margin="0,0,12,0"
+                               Visibility="{Binding LastRefreshed, Converter={StaticResource StringToVisibilityConverter}}"/>
+                    <Button Content="⟳  Refresh"
+                            Command="{Binding LoadCommand}"
+                            Style="{StaticResource GhostButtonStyle}"
+                            Padding="12,6"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Body ──────────────────────────────────────────────── -->
+        <Grid Grid.Row="1">
+
+            <!-- Loading spinner -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                        Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                <ctrl:SerpentSpinner SpinSize="36" HorizontalAlignment="Center"/>
+                <TextBlock Text="Fetching pipeline runs…" Style="{StaticResource BodyMutedStyle}"
+                           Margin="0,14,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Not configured -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="400"
+                        Visibility="{Binding IsNotConfigured, Converter={StaticResource BoolToVisibilityConverter}}">
+                <TextBlock Text="No pipelines configured" Style="{StaticResource SubheaderStyle}"
+                           HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                <TextBlock TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"
+                           Style="{StaticResource BodyMutedStyle}">
+                    <Run Text="Add your "/>
+                    <Run Text="GitHub token" Foreground="#F59E0B"/>
+                    <Run Text=" or "/>
+                    <Run Text="Azure DevOps token" Foreground="#0078D4"/>
+                    <Run Text=" in Settings to see pipeline runs here."/>
+                </TextBlock>
+            </StackPanel>
+
+            <!-- Main content (not loading, is configured) -->
+            <Grid Visibility="{Binding IsLoading, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Filter pills -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="28,14,28,0">
+                    <RadioButton Content="All" IsChecked="True"
+                                 Style="{StaticResource FilterPillStyle}"
+                                 Click="OnFilterAll"/>
+                    <RadioButton Content="Failed" Margin="8,0,0,0"
+                                 Style="{StaticResource FilterPillStyle}"
+                                 Click="OnFilterFailed"/>
+                    <RadioButton Content="Running" Margin="8,0,0,0"
+                                 Style="{StaticResource FilterPillStyle}"
+                                 Click="OnFilterRunning"/>
+                </StackPanel>
+
+                <!-- Run list -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="28,12,28,0">
+                    <StackPanel>
+
+                        <!-- Empty state (configured but no runs) -->
+                        <TextBlock Text="No pipeline runs found."
+                                   Style="{StaticResource BodyMutedStyle}"
+                                   Margin="0,40,0,0" HorizontalAlignment="Center"
+                                   Visibility="{Binding HasRuns, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
+
+                        <ItemsControl ItemsSource="{Binding FilteredRuns}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PipelineRunViewModel}">
+                                    <Border Background="#0D1117"
+                                            BorderBrush="#1A2030" BorderThickness="1"
+                                            CornerRadius="6" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="4"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Status color bar -->
+                                            <Border Grid.Column="0"
+                                                    Background="{Binding StatusColor, Converter={StaticResource HexColorToBrushConverter}}"
+                                                    CornerRadius="6,0,0,6"/>
+
+                                            <!-- Content -->
+                                            <Grid Grid.Column="1" Margin="16,12,16,12">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <!-- Row 1: Pipeline name + provider + open link -->
+                                                <Grid Grid.Row="0">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding StatusIcon}"
+                                                                   Foreground="{Binding StatusColor, Converter={StaticResource HexColorToBrushConverter}}"
+                                                                   FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding PipelineName}"
+                                                                   Foreground="#E6EDF3" FontSize="14" FontWeight="SemiBold"
+                                                                   VerticalAlignment="Center"/>
+                                                        <TextBlock Text=" · " Foreground="#4B5563" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding RepoName}"
+                                                                   Foreground="#6B7280" FontSize="13"
+                                                                   FontFamily="{StaticResource MonoFont}"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                                                                VerticalAlignment="Center">
+                                                        <!-- Status label -->
+                                                        <TextBlock Text="{Binding StatusLabel}"
+                                                                   Foreground="{Binding StatusColor, Converter={StaticResource HexColorToBrushConverter}}"
+                                                                   FontSize="11" FontWeight="SemiBold"
+                                                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                        <!-- Provider badge -->
+                                                        <Border Background="#161B22" BorderBrush="#30363D"
+                                                                BorderThickness="1" CornerRadius="4"
+                                                                Padding="6,2">
+                                                            <TextBlock Text="{Binding ProviderLabel}"
+                                                                       Foreground="{Binding ProviderColor, Converter={StaticResource HexColorToBrushConverter}}"
+                                                                       FontSize="10"/>
+                                                        </Border>
+                                                        <!-- Open in browser -->
+                                                        <Button Content="↗"
+                                                                Command="{Binding DataContext.OpenUrlCommand,
+                                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding Url}"
+                                                                Style="{StaticResource GhostButtonStyle}"
+                                                                Padding="6,2" Margin="8,0,0,0"
+                                                                Visibility="{Binding HasUrl, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                                FontSize="12"/>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <!-- Row 2: Branch · triggered by · time ago -->
+                                                <TextBlock Grid.Row="1" Margin="0,5,0,0"
+                                                           FontFamily="{StaticResource MonoFont}" FontSize="11">
+                                                    <Run Text="{Binding Branch}" Foreground="#00B4D8"/>
+                                                    <Run Text="  ·  " Foreground="#30363D"/>
+                                                    <Run Text="{Binding TriggeredBy}" Foreground="#8B9CB6"/>
+                                                    <Run Text="  ·  " Foreground="#30363D"/>
+                                                    <Run Text="{Binding TimeAgo}" Foreground="#F59E0B"/>
+                                                </TextBlock>
+
+                                                <!-- Row 3: Duration + commit message -->
+                                                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,5,0,0">
+                                                    <Border Background="#161B22" CornerRadius="3" Padding="5,1" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding Duration}"
+                                                                   Foreground="#6B7280" FontSize="10"
+                                                                   FontFamily="{StaticResource MonoFont}"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding CommitMessage}"
+                                                               Foreground="#4B5563" FontSize="11"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Rectangle Height="24"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- ── Status bar ─────────────────────────────────────────── -->
+        <Border Grid.Row="2"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+                Padding="28,8"
+                Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="#E74C3C" FontSize="11"
+                       FontFamily="{StaticResource MonoFont}"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+    </Grid>
+</UserControl>

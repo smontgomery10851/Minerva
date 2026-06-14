@@ -1,0 +1,42 @@
+<UserControl x:Class="Minerva.App.Controls.LoreTooltip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <Border Background="#08090C"
+            BorderBrush="#F59E0B"
+            BorderThickness="0,3,0,0"
+            CornerRadius="0,0,6,6"
+            Width="290"
+            Padding="16,14">
+        <StackPanel>
+            <!-- Mythology name -->
+            <TextBlock Text="{Binding LoreName, ElementName=Root}"
+                       Foreground="#F59E0B"
+                       FontWeight="Bold"
+                       FontSize="13"
+                       FontFamily="Segoe UI"
+                       Margin="0,0,0,10"/>
+
+            <!-- Thin amber divider -->
+            <Rectangle Height="1" Fill="#F59E0B" Opacity="0.25" Margin="0,0,0,10"/>
+
+            <!-- Mythology text -->
+            <TextBlock Text="{Binding Myth, ElementName=Root}"
+                       Foreground="#C9D1D9"
+                       FontSize="11.5"
+                       FontFamily="Segoe UI"
+                       TextWrapping="Wrap"
+                       LineHeight="19"
+                       Margin="0,0,0,10"/>
+
+            <!-- Feature connection -->
+            <TextBlock Text="{Binding Feature, ElementName=Root}"
+                       Foreground="#6B7280"
+                       FontSize="11"
+                       FontFamily="Segoe UI"
+                       FontStyle="Italic"
+                       TextWrapping="Wrap"
+                       LineHeight="18"/>
+        </StackPanel>
+    </Border>
+</UserControl>

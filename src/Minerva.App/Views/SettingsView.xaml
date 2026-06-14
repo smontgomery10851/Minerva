@@ -1,0 +1,151 @@
+<UserControl x:Class="Minerva.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:Minerva.App.Controls"
+             xmlns:models="clr-namespace:Minerva.App.Models"
+             Style="{StaticResource PageTransitionStyle}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,28" MaxWidth="600" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource HeaderStyle}" Margin="0,0,0,4"/>
+            <TextBlock Text="Configure Minerva's integrations and preferences."
+                       Style="{StaticResource BodyMutedStyle}" Margin="0,0,0,28"/>
+
+            <!-- GitHub -->
+            <TextBlock Text="GitHub" Style="{StaticResource SubheaderStyle}" Margin="0,0,0,12"/>
+            <TextBlock Text="Personal Access Token" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding GitHubToken, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,10"/>
+            <TextBlock Text="Username" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding GitHubUsername, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,24"/>
+
+            <!-- Azure DevOps -->
+            <TextBlock Text="Azure DevOps" Style="{StaticResource SubheaderStyle}" Margin="0,0,0,12"/>
+            <TextBlock Text="Personal Access Token" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding AzureDevOpsToken, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,10"/>
+            <TextBlock Text="Organization" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding AzureDevOpsOrg, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,10"/>
+            <TextBlock Text="Project" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding AzureDevOpsProject, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,10"/>
+            <TextBlock Text="Username" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding AzureDevOpsUsername, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,24"/>
+
+            <!-- ClickUp -->
+            <TextBlock Text="ClickUp" Style="{StaticResource SubheaderStyle}" Margin="0,0,0,12"/>
+            <TextBlock Text="Personal API Token" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding ClickUpApiToken, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,10"/>
+            <TextBlock Text="Team ID" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding ClickUpTeamId, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,10"/>
+            <TextBlock Text="Ticket ID Prefix (e.g. ENG — maps branch ENG-123 to ClickUp)"
+                       Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding ClickUpTaskIdPrefix, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,24"/>
+
+            <!-- Slack / Arachne -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="Arachne (Slack)" Style="{StaticResource SubheaderStyle}" Margin="0,0,8,0"/>
+                <ctrl:LoreIcon LoreType="{x:Static models:LoreType.Arachne}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Webhook URL" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding SlackWebhookUrl, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,24"/>
+
+            <!-- Review Nudge -->
+            <TextBlock Text="Review Assignment Nudge" Style="{StaticResource SubheaderStyle}" Margin="0,0,0,12"/>
+            <CheckBox Content="Ping reviewer when a PR waits too long for review"
+                      IsChecked="{Binding ReviewNudgeEnabled}"
+                      Foreground="{StaticResource TextPrimaryBrush}"
+                      Margin="0,0,0,10"/>
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Nudge after (hours)" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+                    <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                             Text="{Binding ReviewNudgeAfterHours, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Reviewer Slack handle (e.g. @john)" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+                    <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                             FontFamily="{StaticResource MonoFont}"
+                             Text="{Binding ReviewerSlackHandle, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+            </Grid>
+            <TextBlock Text="Requires Arachne webhook. Repeats every 24 h until the PR is reviewed or closed."
+                       Style="{StaticResource CaptionStyle}" Foreground="#4B5563"
+                       TextWrapping="Wrap" Margin="0,0,0,24"/>
+
+            <!-- AI / Mens -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="Mens (AI)" Style="{StaticResource SubheaderStyle}" Margin="0,0,8,0"/>
+                <ctrl:LoreIcon LoreType="{x:Static models:LoreType.Mens}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <TextBlock Text="OpenAI API Key" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding OpenAiApiKey, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,10"/>
+            <TextBlock Text="Model ID (default: gpt-4o)" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4"/>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     Text="{Binding OpenAiModelId, UpdateSourceTrigger=PropertyChanged}"
+                     Margin="0,0,0,24"/>
+
+            <!-- Sulis / health monitoring -->
+            <TextBlock Text="Sulis (Health Monitor)" Style="{StaticResource SubheaderStyle}" Margin="0,0,0,12"/>
+            <TextBlock Style="{StaticResource CaptionStyle}" Margin="0,0,0,4">
+                <Run Text="SQL Server endpoint"/>
+                <Run Text=" — leave empty to auto-detect Windows service" Foreground="#4B5563"/>
+            </TextBlock>
+            <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                     FontFamily="{StaticResource MonoFont}"
+                     Text="{Binding SqlServerEndpoint, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Format: host,port  e.g. localhost,14333 for Docker, or leave empty for local Windows service"
+                     Margin="0,0,0,6"/>
+            <TextBlock Text="Format: host,port  (e.g. localhost,14333)"
+                       Style="{StaticResource CaptionStyle}" Foreground="#4B5563" Margin="0,0,0,24"/>
+
+            <!-- Preferences -->
+            <TextBlock Text="Preferences" Style="{StaticResource SubheaderStyle}" Margin="0,0,0,12"/>
+            <CheckBox Content="Show mythology tooltips (Lore system)"
+                      IsChecked="{Binding ShowMythologyTooltips}"
+                      Foreground="{StaticResource TextPrimaryBrush}"
+                      Margin="0,0,0,8"/>
+            <CheckBox Content="Minimize to system tray on close"
+                      IsChecked="{Binding MinimizeToTray}"
+                      Foreground="{StaticResource TextPrimaryBrush}"
+                      Margin="0,0,0,24"/>
+
+            <!-- Save -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                <Button Content="Save Settings"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding SaveCommand}"
+                        Padding="24,10"/>
+                <TextBlock Text="{Binding SaveMessage}"
+                           Foreground="#2ECC71"
+                           VerticalAlignment="Center"
+                           Margin="14,0,0,0"
+                           FontSize="13"
+                           Visibility="{Binding SettingsSaved, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

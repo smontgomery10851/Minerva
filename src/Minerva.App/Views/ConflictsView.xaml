@@ -1,0 +1,383 @@
+<UserControl x:Class="Minerva.App.Views.ConflictsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Minerva.App.Converters"
+             xmlns:ctrl="clr-namespace:Minerva.App.Controls"
+             xmlns:models="clr-namespace:Minerva.App.Models"
+             Style="{StaticResource PageTransitionStyle}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Header ──────────────────────────────────────────────────── -->
+        <Border Grid.Row="0" Padding="28,20,28,16"
+                BorderBrush="#1A2030" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="4"
+                           Text="Conflict Resolution" Style="{StaticResource HeaderStyle}" Margin="0,0,0,12"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="REPO"
+                           Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox Grid.Row="1" Grid.Column="1"
+                         Text="{Binding RepoPath, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource InputStyle}"
+                         VerticalAlignment="Center" Margin="0,0,8,0"
+                         FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                <Button Grid.Row="1" Grid.Column="2"
+                        Content="SCAN"
+                        Command="{Binding ScanCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Width="80" Margin="0,0,8,0"/>
+                <TextBlock Grid.Row="1" Grid.Column="3"
+                           Text="⟳"
+                           Foreground="#F59E0B"
+                           FontSize="18"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Main content ────────────────────────────────────────────── -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="4"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ── Left: file list ────────────────────────────────────── -->
+            <Border Grid.Column="0" Background="#0D1117" BorderBrush="#1A2030" BorderThickness="0,0,1,0">
+                <Grid>
+                <!-- Empty state -->
+                <StackPanel Visibility="{Binding HasConflicts, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                            VerticalAlignment="Center" HorizontalAlignment="Center" Margin="16">
+                    <TextBlock Text="⚡" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                    <TextBlock Text="No conflicts" Style="{StaticResource BodyMutedStyle}"
+                               TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="Scan a repo to detect merge conflicts."
+                               Style="{StaticResource BodyMutedStyle}"
+                               FontSize="11" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- File list -->
+                <ListBox Background="Transparent" BorderThickness="0"
+                         ItemsSource="{Binding ConflictFiles}"
+                         SelectedItem="{Binding SelectedFile, Mode=OneWay}"
+                         SelectionChanged="OnFileListSelectionChanged"
+                         Visibility="{Binding HasConflicts, Converter={StaticResource BoolToVisibilityConverter}}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="ItemBorder"
+                                                Background="Transparent"
+                                                BorderBrush="Transparent"
+                                                BorderThickness="3,0,0,0"
+                                                Padding="12,8">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#161B22"/>
+                                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#F59E0B"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ItemBorder" Property="Background" Value="#0F1620"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Grid.RowSpan="2"
+                                           Text="{Binding StatusIcon}"
+                                           Foreground="{Binding StatusColor, Converter={StaticResource HexColorToBrushConverter}}"
+                                           FontSize="13" VerticalAlignment="Center"
+                                           Margin="0,0,8,0"/>
+
+                                <TextBlock Grid.Row="0" Grid.Column="1"
+                                           Text="{Binding FileName}"
+                                           Foreground="#E6EDF3" FontSize="13"
+                                           FontFamily="{StaticResource MonoFont}"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                                    <TextBlock Text="{Binding ConflictTypeLabel}"
+                                               Foreground="#E74C3C" FontSize="10"
+                                               Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding FileDirectory}"
+                                               Style="{StaticResource BodyMutedStyle}"
+                                               FontSize="10" FontFamily="{StaticResource MonoFont}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Stretch"
+                          Background="#1A2030" ResizeBehavior="PreviousAndNext"/>
+
+            <!-- ── Right: three-pane diff viewer ──────────────────────── -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Pane headers -->
+                <Grid Grid.Row="0" Background="#0D1117">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Padding="14,8" BorderBrush="#1A2030" BorderThickness="0,0,1,1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⬆" Foreground="#00B4D8" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="OURS" Foreground="#00B4D8"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text=" (current branch)" Style="{StaticResource BodyMutedStyle}"
+                                       FontSize="10" Margin="6,0,0,0" VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Padding="14,8" BorderBrush="#1A2030" BorderThickness="0,0,1,1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="BASE" Foreground="#8B9CB6"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text=" (common ancestor)" Style="{StaticResource BodyMutedStyle}"
+                                       FontSize="10" Margin="6,0,0,0" VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Padding="14,8" BorderBrush="#1A2030" BorderThickness="0,0,0,1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⬇" Foreground="#F59E0B" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="THEIRS" Foreground="#F59E0B"
+                                       FontFamily="{StaticResource MonoFont}"
+                                       FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text=" (incoming)" Style="{StaticResource BodyMutedStyle}"
+                                       FontSize="10" Margin="6,0,0,0" VerticalAlignment="Bottom"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Diff content panes -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- OURS -->
+                    <Border Grid.Column="0" BorderBrush="#1A2030" BorderThickness="0,0,1,0">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <TextBox Text="{Binding OurContent, Mode=OneWay}"
+                                     Background="Transparent"
+                                     Foreground="#A0C8F0"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="11"
+                                     BorderThickness="0"
+                                     IsReadOnly="True"
+                                     TextWrapping="NoWrap"
+                                     AcceptsReturn="True"
+                                     Padding="12,8"/>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- BASE -->
+                    <Border Grid.Column="1" BorderBrush="#1A2030" BorderThickness="0,0,1,0">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <TextBox Text="{Binding BaseContent, Mode=OneWay}"
+                                     Background="Transparent"
+                                     Foreground="#6B7280"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="11"
+                                     BorderThickness="0"
+                                     IsReadOnly="True"
+                                     TextWrapping="NoWrap"
+                                     AcceptsReturn="True"
+                                     Padding="12,8"/>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- THEIRS -->
+                    <Border Grid.Column="2">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <TextBox Text="{Binding TheirContent, Mode=OneWay}"
+                                     Background="Transparent"
+                                     Foreground="#F0C070"
+                                     FontFamily="{StaticResource MonoFont}"
+                                     FontSize="11"
+                                     BorderThickness="0"
+                                     IsReadOnly="True"
+                                     TextWrapping="NoWrap"
+                                     AcceptsReturn="True"
+                                     Padding="12,8"/>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- No-file placeholder -->
+                    <Grid Grid.Column="0" Grid.ColumnSpan="3"
+                          Visibility="{Binding SelectedFile, Converter={StaticResource NullToVisibilityConverter}}">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="Select a conflicted file" Style="{StaticResource BodyMutedStyle}"
+                                       FontSize="14" HorizontalAlignment="Center"/>
+                            <TextBlock Text="to inspect the three-way diff"
+                                       Style="{StaticResource BodyMutedStyle}"
+                                       FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ── Action bar ──────────────────────────────────────────────── -->
+        <Border Grid.Row="2" Padding="28,10" Background="#0D1117"
+                BorderBrush="#1A2030" BorderThickness="0,1,0,0"
+                Visibility="{Binding HasConflicts, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button Content="✓  Mark Resolved"
+                            Command="{Binding MarkResolvedCommand}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,8,0" Padding="14,7"
+                            ToolTip="Stage this file (assumes you resolved conflicts in your editor)"/>
+                    <Button Content="⬆  Use Ours"
+                            Command="{Binding UseOursCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0" Padding="14,7"
+                            ToolTip="Discard incoming changes, keep current branch version"/>
+                    <Button Content="⬇  Use Theirs"
+                            Command="{Binding UseTheirsCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="0,0,8,0" Padding="14,7"
+                            ToolTip="Discard current branch changes, accept incoming version"/>
+                    <Button Content="⏸  Defer"
+                            Command="{Binding DeferCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="14,7"
+                            ToolTip="Skip this file for now and move to the next conflict"/>
+                </StackPanel>
+
+                <!-- Mens AI button -->
+                <Button Grid.Column="1"
+                        Command="{Binding AskMensCommand}"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        Padding="14,7">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="◆ " Foreground="#A78BFA"/>
+                        <TextBlock Text="Ask Mens"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- ── Mens AI suggestion panel ───────────────────────────────── -->
+        <Border Grid.Row="3"
+                Background="#0E0E1A"
+                BorderBrush="#3D2B6B" BorderThickness="0,2,0,0"
+                Padding="28,14"
+                Visibility="{Binding ShowAiPanel, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="◆" Foreground="#A78BFA" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="MENS — AI SUGGESTION" Foreground="#A78BFA"
+                               FontFamily="{StaticResource MonoFont}"
+                               FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ctrl:LoreIcon LoreType="{x:Static models:LoreType.Mens}" Margin="0,1,0,0"/>
+                    <TextBlock Text="  ⟳ Thinking…"
+                               Foreground="#6B7280" FontSize="11" Margin="4,0,0,0"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding IsAiLoading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                </StackPanel>
+
+                <TextBox Grid.Row="1"
+                         Text="{Binding AiSuggestion, Mode=OneWay}"
+                         Background="Transparent"
+                         Foreground="#C4B5FD"
+                         FontFamily="{StaticResource MonoFont}"
+                         FontSize="12"
+                         BorderThickness="0"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         MaxHeight="180"
+                         VerticalScrollBarVisibility="Auto"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Status bar ──────────────────────────────────────────────── -->
+        <Border Grid.Row="4" Padding="28,5" Background="#080A0F"
+                BorderBrush="#1A2030" BorderThickness="0,1,0,0"
+                Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibilityConverter}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}"
+                           Style="{StaticResource BodyMutedStyle}" FontSize="11"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock Text="{Binding ConflictFiles.Count}"
+                               FontFamily="{StaticResource MonoFont}" FontSize="10"
+                               Foreground="#4B5563"/>
+                    <TextBlock Text=" files" FontFamily="{StaticResource MonoFont}" FontSize="10"
+                               Foreground="#4B5563"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
